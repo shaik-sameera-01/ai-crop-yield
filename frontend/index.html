@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Crop Yield Prediction</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 24px;
+        background: linear-gradient(135deg, #c7d2fe 0%, #86efac 45%, #67e8f9 100%);
+        color: #1f2937;
+      }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.15);
+      }
+      .hidden {
+        display: none;
+      }
+      h1,
+      h2 {
+        margin-top: 0;
+      }
+      .login-wrapper {
+        max-width: 420px;
+        margin: 0 auto;
+      }
+      .login-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.15);
+      }
+      .subtext {
+        color: #475569;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 18px;
+      }
+      .form-field {
+        padding: 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #f8fafc;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+      }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+      }
+      button {
+        margin-top: 12px;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: #fff;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #1d4ed8;
+      }
+      .result-card {
+        margin-top: 18px;
+        padding: 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #f8fafc;
+      }
+      .error {
+        color: #b91c1c;
+      }
+      .top-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      .result-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 12px;
+      }
+      .result-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #1d4ed8, #2563eb);
+        color: #ffffff;
+        margin-bottom: 14px;
+      }
+      .hero-label {
+        margin: 0;
+        font-size: 13px;
+        letter-spacing: 0.8px;
+        opacity: 0.9;
+      }
+      .hero-value {
+        margin: 4px 0 0 0;
+        font-size: 34px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .hero-unit {
+        margin: 0;
+        font-size: 13px;
+        opacity: 0.95;
+      }
+      .result-tag {
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        background: rgba(255, 255, 255, 0.2);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .detail-item {
+        margin: 0;
+        padding: 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #ffffff;
+      }
+      .detail-title {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        color: #64748b;
+      }
+      .detail-value {
+        margin: 6px 0 0 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .detail-value.soft {
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .tabs {
+        display: flex;
+        gap: 10px;
+        margin: 16px 0;
+        flex-wrap: wrap;
+      }
+      .tab-btn {
+        margin-top: 0;
+        background: #e2e8f0;
+        color: #1f2937;
+      }
+      .tab-btn.active {
+        background: #2563eb;
+        color: #ffffff;
+      }
+      .tab-panel {
+        display: none;
+      }
+      .tab-panel.active {
+        display: block;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        border: 1px solid #e5e7eb;
+        padding: 8px;
+        font-size: 14px;
+      }
+      th {
+        background: #eff6ff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loginView" class="login-wrapper">
+      <div class="login-card">
+        <h1>Welcome</h1>
+        <p class="subtext">Login to access Crop Yield Prediction Dashboard.</p>
+        <form id="loginForm">
+          <div class="form-field" style="margin-bottom: 12px">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Enter username" required />
+          </div>
+          <div class="form-field" style="margin-bottom: 12px">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter password" required />
+          </div>
+          <button type="submit">Login</button>
+        </form>
+        <p class="subtext" style="margin-top: 12px">Demo credentials: admin / admin123</p>
+        <div id="loginMessage" class="error" style="margin-top: 10px"></div>
+      </div>
+    </div>
+
+    <div id="appView" class="container hidden">
+      <div class="top-actions">
+        <div>
+          <h1>AI-Based Crop Yield Prediction</h1>
+          <p class="subtext">Use tabs to open one feature at a time.</p>
+        </div>
+        <button id="logoutBtn" type="button">Logout</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="predictPanel">Predict</button>
+        <button type="button" class="tab-btn" data-tab="resultPanel">Results</button>
+        <button type="button" class="tab-btn" data-tab="historyPanel">History</button>
+      </div>
+
+      <div id="message" class="result-card" style="display: none"></div>
+
+      <div id="predictPanel" class="tab-panel active">
+        <div class="result-card">
+          <h2>Enter Details</h2>
+          <form id="predictionForm">
+            <div class="grid">
+              <div class="form-field">
+                <label for="location">Location (City)</label>
+                <input type="text" id="location" list="locationSuggestions" required />
+              </div>
+              <div class="form-field">
+                <label for="crop">Crop</label>
+                <input type="text" id="crop" list="cropSuggestions" placeholder="e.g., rice" required />
+              </div>
+              <div class="form-field">
+                <label for="soil_type">Soil Type</label>
+                <input
+                  type="text"
+                  id="soil_type"
+                  list="soilSuggestions"
+                  placeholder="e.g., clay"
+                  required
+                />
+              </div>
+              <div class="form-field">
+                <label for="area">Area (hectares)</label>
+                <input type="number" id="area" list="areaSuggestions" step="0.01" min="0.01" required />
+              </div>
+            </div>
+            <datalist id="locationSuggestions"></datalist>
+            <datalist id="cropSuggestions"></datalist>
+            <datalist id="soilSuggestions"></datalist>
+            <datalist id="areaSuggestions"></datalist>
+            <button type="submit">Predict Yield</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="resultPanel" class="tab-panel">
+        <div id="result" class="result-card" style="display: none">
+          <h2>Prediction Result</h2>
+          <div class="result-hero">
+            <div>
+              <p class="hero-label">PREDICTED YIELD</p>
+              <p class="hero-value"><span id="predicted_yield"></span></p>
+              <p class="hero-unit">tons/ha</p>
+            </div>
+            <div class="result-tag">AI ESTIMATE</div>
+          </div>
+          <div class="result-details">
+            <div class="detail-item">
+              <p class="detail-title">Temperature</p>
+              <p class="detail-value"><span id="temperature"></span> C</p>
+            </div>
+            <div class="detail-item">
+              <p class="detail-title">Rainfall</p>
+              <p class="detail-value"><span id="rainfall"></span> mm</p>
+            </div>
+            <div class="detail-item">
+              <p class="detail-title">Humidity</p>
+              <p class="detail-value"><span id="humidity"></span> %</p>
+            </div>
+            <div class="detail-item">
+              <p class="detail-title">Recommended Crops</p>
+              <p class="detail-value soft"><span id="recommended_crops"></span></p>
+            </div>
+            <div class="detail-item">
+              <p class="detail-title">Recommendation Basis</p>
+              <p class="detail-value soft"><span id="recommendation_basis"></span></p>
+            </div>
+            <div class="detail-item">
+              <p class="detail-title">Fertilizer Suggestion</p>
+              <p class="detail-value soft"><span id="fertilizer"></span></p>
+            </div>
+          </div> 
+        </div>
+
+        <div class="result-card">
+          <h2>Yield Visualization</h2>
+          <canvas id="yieldChart"></canvas>
+        </div>
+      </div>
+
+      <div id="historyPanel" class="tab-panel">
+        <div class="result-card">
+          <h2>Prediction History</h2>
+          <button id="loadHistoryBtn" type="button">Load History</button>
+          <div style="margin-top: 12px">
+            <canvas id="historyChart"></canvas>
+          </div>
+          <table id="historyTable" style="margin-top: 10px">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Location</th>
+                <th>Crop</th>
+                <th>Soil</th>
+                <th>Area</th>
+                <th>Predicted Yield</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
